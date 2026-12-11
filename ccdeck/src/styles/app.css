@@ -1,0 +1,1499 @@
+/* Layout and components (docs/UI-DESIGN.md §6). Values come from tokens.css only. */
+
+/* The window holds one view at a time: the project list, or one project. */
+.app {
+  height: 100%;
+}
+
+/* ---------- remote connections (§6.11) ---------- */
+
+.remote {
+  position: relative;
+  flex: none;
+}
+
+.remote-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: var(--popover-w);
+  padding: var(--space-2);
+}
+
+.remote-panel section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.remote-code {
+  font: var(--text-mono);
+}
+
+.remote-device {
+  cursor: default;
+}
+
+/* A device that is connected right now; the path label beside it says the same in words. */
+.row-mark[data-on] {
+  color: var(--ok);
+}
+
+.remote-request,
+.remote-connect {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.remote-request {
+  min-height: var(--row-h);
+  padding-left: var(--space-2);
+}
+
+.remote-connect .field {
+  flex: 1;
+  min-width: 0;
+}
+
+.remote-hint {
+  padding: 0 var(--space-2);
+  color: var(--label-2);
+  font: var(--text-footnote);
+}
+
+.remote-error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: 0 var(--space-2);
+  color: var(--label-2);
+  font: var(--text-footnote);
+}
+
+/* ---------- global settings (§6.19) ---------- */
+
+.global-status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--row-h);
+  padding: 0 var(--space-2);
+  color: var(--label-2);
+  font: var(--text-footnote);
+}
+
+.global-status > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- balance (§6.13) ---------- */
+
+.balance-head {
+  display: flex;
+  align-items: center;
+}
+
+.balance-head .group-title {
+  flex: 1;
+}
+
+.remote-refresh {
+  width: var(--control-h-compact);
+  height: var(--control-h-compact);
+}
+
+.balance-amount {
+  padding: 0 var(--space-2);
+  font: var(--text-large);
+  font-variant-numeric: tabular-nums;
+}
+
+.balance-amount[data-low] {
+  color: var(--warn);
+}
+
+.balance-note {
+  padding: 0 var(--space-2);
+  color: var(--label-2);
+  font: var(--text-footnote);
+}
+
+.row-mark[data-warn],
+.row-meta[data-warn] {
+  color: var(--warn);
+}
+
+.row-action[data-confirming] {
+  color: var(--danger);
+  opacity: 1;
+}
+
+/* ---------- content area (layer 1) ---------- */
+
+.chat {
+  position: relative;
+  container-type: inline-size;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.view {
+  position: absolute;
+  inset: 0;
+  /* A session coming into view cross-fades with a short springy rise (§4.3). */
+  transition:
+    opacity var(--dur-4) var(--ease-out),
+    transform var(--spring-soft-dur) var(--spring-soft);
+}
+
+@starting-style {
+  .view {
+    opacity: 0;
+    transform: translateY(var(--space-2)) scale(0.992);
+  }
+}
+
+/* ---------- toolbar (layer 2) ---------- */
+
+.toolbar {
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--toolbar-h);
+  padding: 0 var(--space-3) 0 var(--space-4);
+  background: var(--material);
+  backdrop-filter: var(--blur);
+}
+
+/* The hairline appears only once content is scrolling underneath. */
+.toolbar::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: var(--hairline);
+  background: var(--separator);
+  content: "";
+  opacity: 0;
+  transition: opacity var(--dur-2) var(--ease-out);
+}
+
+.toolbar[data-scrolled]::after {
+  opacity: 1;
+}
+
+.toolbar-title {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.toolbar-title {
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.toolbar-project {
+  flex: 0 1 auto;
+  overflow: hidden;
+  font: var(--text-headline);
+  text-overflow: ellipsis;
+}
+
+.toolbar-session {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--label-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.toolbar-views {
+  position: relative;
+  flex: none;
+}
+
+/* The choice controls read as one group; the model name stays on its own. */
+.toolbar-controls {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.toolbar-controls .menu-trigger {
+  gap: var(--space-1);
+}
+
+.activity {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-1);
+  color: var(--label-2);
+  font: var(--text-footnote);
+}
+
+.activity[data-tone="warn"] {
+  color: var(--warn);
+}
+
+.confirm {
+  width: max-content;
+  padding: var(--space-2);
+}
+
+.confirm-actions {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+}
+
+/* ---------- context meter ---------- */
+
+.context {
+  position: relative;
+  flex: none;
+}
+
+.context-button {
+  gap: var(--space-2);
+}
+
+.ring {
+  width: var(--icon);
+  height: var(--icon);
+  fill: none;
+  stroke-width: var(--ring);
+  /* Starts at twelve o'clock. */
+  transform: rotate(-90deg);
+}
+
+.ring-track {
+  stroke: var(--fill);
+}
+
+.ring-value {
+  stroke: var(--ok);
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--ratio));
+  transition: stroke-dashoffset var(--dur-3) var(--ease-move);
+}
+
+.ring[data-warn] .ring-value {
+  stroke: var(--warn);
+}
+
+.context-label {
+  display: flex;
+  gap: var(--space-1);
+  color: var(--label-2);
+  font: var(--text-footnote);
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+}
+
+/* Custom properties cannot be used in a container condition, so this one width is
+   written out: below it the ring alone stands for the usage. */
+@container (max-width: 640px) {
+  .context-label {
+    display: none;
+  }
+}
+
+.rolling {
+  display: inline-block;
+  animation: roll var(--dur-3) var(--ease-move);
+}
+
+@keyframes roll {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-1));
+  }
+}
+
+.context-popover {
+  width: var(--popover-w);
+  padding: var(--space-2);
+}
+
+.context-popover table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.context-popover td {
+  padding: var(--space-half) var(--space-2);
+}
+
+.context-popover .num {
+  text-align: right;
+}
+
+.context-popover tr:not([data-kind="used"]) {
+  color: var(--label-2);
+}
+
+.context-cost {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--space-1);
+  padding: var(--space-2) var(--space-2) var(--space-1);
+  color: var(--label-2);
+}
+
+/* ---------- messages ---------- */
+
+.messages {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  user-select: text;
+}
+
+/* Inside a session the column follows the pane itself, so it also widens
+   when the sidebar folds. Set on the children of the pane: the unit
+   measures the container above the element it is used on. */
+.chat > * {
+  --content-w: clamp(720px, 70cqw, 1280px);
+}
+
+.messages-inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: calc(var(--content-w) + var(--space-5) * 2);
+  margin: 0 auto;
+  /* Room for the toolbar above and the dock below, both of which float over the list. */
+  padding: calc(var(--toolbar-h) + var(--space-4)) var(--space-5)
+    calc(var(--dock-h, 0px) + var(--space-4));
+  font: var(--text-content);
+}
+
+.message {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.message.entering {
+  /* New content pops up on the soft spring; the list keeps its place (§4.3). */
+  animation: enter var(--spring-soft-dur) var(--spring-soft);
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-2)) scale(0.99);
+  }
+}
+
+.bubble-user {
+  align-self: flex-end;
+  max-width: 80%;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-l);
+  background: var(--fill);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.note {
+  align-self: center;
+  color: var(--label-2);
+  font: var(--text-footnote);
+}
+
+.note-output {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-m);
+  background: var(--fill-2);
+  color: var(--label-2);
+}
+
+/* An error keeps the text readable; the icon alone carries the colour (§3.1). */
+.note-error {
+  display: flex;
+  gap: var(--space-2);
+  font: var(--text-body);
+}
+
+.note-error .state-icon {
+  margin-top: var(--hairline);
+}
+
+.note-error pre {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  user-select: text;
+}
+
+.tail {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--row-h);
+  color: var(--label-2);
+  font: var(--text-footnote);
+}
+
+.tail-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.thinking {
+  color: var(--label-2);
+  font: var(--text-body);
+  white-space: pre-wrap;
+}
+
+/* ---------- markdown ---------- */
+
+.markdown {
+  max-width: var(--content-w);
+  overflow-wrap: anywhere;
+}
+
+.markdown > :first-child {
+  margin-top: 0;
+}
+
+.markdown > :last-child {
+  margin-bottom: 0;
+}
+
+.markdown p,
+.markdown ul,
+.markdown ol,
+.markdown table,
+.markdown blockquote,
+.markdown .code {
+  margin: 0 0 var(--space-3);
+}
+
+.markdown ul,
+.markdown ol {
+  padding-left: var(--space-5);
+  list-style: revert;
+}
+
+.markdown h1,
+.markdown h2,
+.markdown h3,
+.markdown h4 {
+  margin: var(--space-4) 0 var(--space-2);
+  font: var(--text-headline);
+}
+
+.markdown h1,
+.markdown h2 {
+  font: var(--text-title);
+  letter-spacing: var(--tracking-title);
+}
+
+.markdown strong {
+  font-weight: var(--weight-strong);
+}
+
+.markdown em {
+  /* Emphasis is carried by weight, never by slant (§3.2). */
+  font-style: normal;
+  font-weight: var(--weight-medium);
+}
+
+.markdown a {
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.markdown :not(pre) > code {
+  padding: var(--hairline) var(--space-1);
+  border-radius: var(--space-1);
+  background: var(--fill-2);
+}
+
+.code {
+  position: relative;
+}
+
+.code pre {
+  padding: var(--space-3);
+  border-radius: var(--radius-m);
+  background: var(--fill-2);
+  overflow-x: auto;
+}
+
+.code-copy {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-1);
+  opacity: 0;
+}
+
+.code:hover > .code-copy,
+.code-copy:focus-visible {
+  opacity: 1;
+}
+
+.markdown table {
+  display: block;
+  max-width: 100%;
+  border-collapse: collapse;
+  overflow-x: auto;
+  font: var(--text-body);
+}
+
+.markdown th,
+.markdown td {
+  padding: var(--space-1) var(--space-3);
+  text-align: left;
+}
+
+.markdown th {
+  color: var(--label-2);
+  font-weight: var(--weight-medium);
+}
+
+.markdown tbody tr:nth-child(odd) {
+  background: var(--fill-2);
+}
+
+.markdown blockquote {
+  padding-left: var(--space-3);
+  color: var(--label-2);
+}
+
+/* The text is still being written: a cursor at its end (§5.2). */
+.markdown.streaming > :last-child::after {
+  display: inline-block;
+  width: var(--ring);
+  height: 1em;
+  margin-left: var(--space-half);
+  background: var(--label);
+  content: "";
+  vertical-align: text-bottom;
+  animation: blink var(--loop-blink) steps(1) infinite;
+}
+
+/* ---------- tool cards ---------- */
+
+.card {
+  border-radius: var(--radius-m);
+  background: var(--fill-2);
+  font: var(--text-body);
+}
+
+.card.plain {
+  background: none;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  height: var(--card-row-h);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-m);
+  text-align: left;
+}
+
+button.card-head {
+  cursor: pointer;
+}
+
+.card.plain > .card-head {
+  width: auto;
+  padding: 0;
+  color: var(--label-2);
+}
+
+.card-label {
+  flex: none;
+  font: var(--text-headline);
+}
+
+.card.plain .card-label {
+  font: var(--text-body);
+}
+
+.card-count {
+  flex: none;
+  color: var(--label-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.card-detail {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--label-2);
+  font: var(--text-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-chevron {
+  margin-left: auto;
+}
+
+.card.plain .card-chevron {
+  margin-left: 0;
+}
+
+.card-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0 var(--space-3) var(--space-3);
+  user-select: text;
+}
+
+.card.plain .card-body {
+  padding: var(--space-1) 0 0;
+}
+
+.card-body > pre,
+.card-body > .agent-report,
+.approval-scroll pre {
+  max-height: calc(var(--popover-w));
+  padding: var(--space-2);
+  border-radius: var(--radius-s);
+  background: var(--fill-2);
+  overflow-y: auto;
+}
+
+/* Nested cards sit on the group's own surface. */
+.card-body > .card {
+  background: none;
+}
+
+.card-body > .card > .card-head {
+  padding: 0;
+}
+
+.tool-path {
+  font: var(--text-mono);
+  overflow-wrap: anywhere;
+}
+
+/* Removed and added text differ by a bar at the left edge, not by a tint (§6.4). */
+.diff.removed {
+  border-left: var(--ring) solid var(--danger);
+}
+
+.diff.added {
+  border-left: var(--ring) solid var(--ok);
+}
+
+/* ---------- dock: approval card and input ---------- */
+
+.dock {
+  position: absolute;
+  z-index: 4;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: calc(var(--content-w) + var(--space-5) * 2);
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-5);
+  /* The conversation stays scrollable through the gutters around the dock. */
+  pointer-events: none;
+}
+
+.dock > * {
+  pointer-events: auto;
+}
+
+/* Approval card (layer 3): opaque, since it is all text. */
+.approval {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-l);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-pop);
+  /* Rises from the input with a bounce: the one arrival meant to draw the eye (§4.1). */
+  transition:
+    opacity var(--spring-bounce-dur) var(--spring-bounce),
+    transform var(--spring-bounce-dur) var(--spring-bounce);
+}
+
+@starting-style {
+  .approval {
+    opacity: 0;
+    transform: translateY(var(--space-3));
+  }
+}
+
+.approval[data-closing] {
+  opacity: 0;
+  transform: translateY(var(--space-2));
+  transition-duration: var(--dur-2);
+  transition-timing-function: var(--ease-in);
+}
+
+.approval-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: var(--text-headline);
+}
+
+.approval-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-height: 0;
+}
+
+.approval-target {
+  max-height: calc(var(--row-h) * 4);
+  overflow-y: auto;
+  font: var(--text-mono);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  user-select: text;
+}
+
+.approval-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-height: var(--popover-w);
+  overflow-y: auto;
+  user-select: text;
+}
+
+.approval-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Questions (§6.5): each option is a row to press, its mark pops when chosen. */
+.question {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.question-title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: 0;
+  font: var(--text-headline);
+}
+
+.question-tag {
+  flex: none;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--fill);
+  color: var(--label-2);
+  font: var(--text-caption);
+  letter-spacing: var(--tracking-caption);
+}
+
+.question-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  /* Inside the card's padding the concentric radius is too small: --radius-s (§3.4). */
+  border-radius: var(--radius-s);
+  background: var(--fill-2);
+  cursor: pointer;
+  transition: background-color var(--dur-1) var(--ease-out);
+}
+
+.option:hover {
+  background: var(--fill);
+}
+
+.option[data-on] {
+  background: var(--accent-fill);
+}
+
+.option-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-half);
+  min-width: 0;
+}
+
+.option-label {
+  color: var(--label);
+  font: var(--text-body);
+}
+
+.option-desc {
+  color: var(--label-2);
+  font: var(--text-footnote);
+}
+
+/* The mark: a ring for one choice, a box for several. The native input keeps
+   the keyboard behaviour; only its look is drawn here. */
+.option-mark {
+  position: relative;
+  flex: none;
+  width: var(--icon);
+  height: var(--icon);
+  /* Centred on the first line of the label (--text-body is 18px high). */
+  margin: var(--hairline) 0 0;
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 var(--stroke) var(--label-3);
+  appearance: none;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    box-shadow var(--dur-1) var(--ease-out);
+}
+
+.option-mark[type="checkbox"] {
+  border-radius: calc(var(--radius-s) - var(--space-half));
+}
+
+.option-mark::after {
+  position: absolute;
+  inset: 0;
+  background: var(--on-accent);
+  content: "";
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='3' fill='black'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  transform: scale(0);
+  transition: transform var(--dur-2) var(--ease-in);
+}
+
+.option-mark[type="checkbox"]::after {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.4l2.6 2.6L12 5.4' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+.option-mark:checked {
+  background: var(--accent);
+  box-shadow: none;
+}
+
+/* Choosing is an arrival: the mark pops in on the spring (§4.3 selection). */
+.option-mark:checked::after {
+  transform: scale(1);
+  transition: transform var(--spring-pop-dur) var(--spring-pop);
+}
+
+.option-mark:disabled {
+  background: none;
+  box-shadow: inset 0 0 0 var(--stroke) var(--separator);
+  cursor: default;
+}
+
+/* Sends what is typed in the input along with the answers. */
+.attach {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--control-h);
+  margin-left: auto;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-s);
+  color: var(--label-2);
+  font: var(--text-body);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out);
+}
+
+.attach:hover:not([data-disabled]) {
+  background: var(--fill-2);
+  color: var(--label);
+}
+
+.attach .option-mark {
+  margin: 0;
+}
+
+.attach[data-disabled] {
+  color: var(--label-3);
+  cursor: default;
+}
+
+/* Input (layer 2): material, with the conversation passing underneath. */
+.composer {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-radius: var(--radius-l);
+  background: var(--material);
+  box-shadow: var(--shadow-pop);
+  backdrop-filter: var(--blur);
+}
+
+.composer:focus-within {
+  outline: var(--ring) solid var(--accent);
+}
+
+.composer textarea {
+  flex: 1;
+  min-width: 0;
+  /* Centres a single line against the round button beside it; taller text keeps
+     the same padding, and the row itself is measured from the content. */
+  padding: calc((var(--control-h) - var(--leading-content)) / 2) var(--space-2);
+  outline: none;
+  font: var(--text-content);
+  resize: none;
+  user-select: text;
+}
+
+.suggestions {
+  top: auto;
+  right: 0;
+  bottom: calc(100% + var(--space-2));
+  left: 0;
+  transform-origin: bottom left;
+}
+
+.suggestion-name {
+  flex: none;
+  font: var(--text-mono);
+}
+
+.suggestion-name span {
+  color: var(--label-3);
+}
+
+.suggestion-desc {
+  overflow: hidden;
+  color: var(--label-2);
+  text-overflow: ellipsis;
+}
+
+/* A terminal holds the session: its state, and the way to continue here. */
+.composer.holder {
+  align-items: center;
+  padding-left: var(--space-3);
+}
+
+.holder-state {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  color: var(--label-2);
+}
+
+.holder-title {
+  flex: none;
+  color: var(--label);
+  font: var(--text-headline);
+}
+
+.holder-detail {
+  overflow: hidden;
+  font: var(--text-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- memory ---------- */
+
+/* Laid out like the conversations (§6.8): the list on the window material
+   (layer 0), the file being edited on a content card (layer 1). */
+.memory {
+  display: grid;
+  grid-template-columns: var(--memory-list-w) minmax(0, 1fr);
+  height: 100%;
+}
+
+.memory-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-height: 0;
+  padding: var(--space-2) var(--space-2) var(--space-3);
+}
+
+.memory-list-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.memory-list-head .search {
+  flex: 1;
+}
+
+.memory-groups {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.memory-groups ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-half);
+}
+
+/* Rows enter the way the other lists do: the first six one after another. */
+.memory-item {
+  animation: row-in var(--spring-soft-dur) var(--spring-soft) both;
+}
+
+.memory-item:nth-child(2) {
+  animation-delay: var(--stagger);
+}
+
+.memory-item:nth-child(3) {
+  animation-delay: calc(var(--stagger) * 2);
+}
+
+.memory-item:nth-child(4) {
+  animation-delay: calc(var(--stagger) * 3);
+}
+
+.memory-item:nth-child(5) {
+  animation-delay: calc(var(--stagger) * 4);
+}
+
+.memory-item:nth-child(6) {
+  animation-delay: calc(var(--stagger) * 5);
+}
+
+/* Content still being read: the icon stands where the list will be (§5.3). */
+.memory-loading {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  color: var(--label-2);
+}
+
+.memory-row {
+  gap: var(--space-2);
+  min-height: var(--row-h-double);
+  padding-top: var(--space-1);
+  padding-bottom: var(--space-1);
+}
+
+/* The kind of entry at a glance: a small tile, like the feature icons. */
+.memory-tile {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-h);
+  height: var(--control-h);
+  border-radius: var(--radius-s);
+  background: var(--fill-2);
+  color: var(--label-2);
+  transition:
+    transform var(--spring-pop-dur) var(--spring-pop),
+    background-color var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out);
+}
+
+.memory-item:hover .memory-tile {
+  transform: scale(1.06);
+}
+
+.memory-item[data-active] .memory-tile {
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-card);
+  color: var(--accent);
+}
+
+.memory-item[data-missing] .memory-tile,
+.memory-item[data-missing] .row-title {
+  color: var(--label-3);
+}
+
+.memory-row-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.memory-row-text .row-title {
+  flex: none;
+}
+
+.memory-row .row-meta {
+  align-self: flex-start;
+  margin-top: var(--space-half);
+}
+
+.memory-editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.pane-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: var(--text-title);
+  letter-spacing: var(--tracking-title);
+}
+
+.unsaved {
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--accent);
+}
+
+.editor-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--control-h);
+}
+
+.editor-meta {
+  color: var(--label-2);
+  font: var(--text-footnote);
+}
+
+.editor-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+.editor-ask {
+  color: var(--label-2);
+}
+
+.editor {
+  flex: 1;
+  min-height: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-m);
+  background: var(--fill-2);
+  font: var(--text-editor);
+  resize: none;
+  user-select: text;
+}
+
+.memory-new {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: calc(var(--popover-w) * 1.5);
+}
+
+.form-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  color: var(--label-2);
+  font: var(--text-footnote);
+}
+
+.form-row .field {
+  width: 100%;
+  color: var(--label);
+  font: var(--text-body);
+}
+
+.form-row .menu {
+  color: var(--label);
+  font: var(--text-body);
+}
+
+.form-row .menu-trigger {
+  background: var(--fill-2);
+}
+
+.form-problem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.form-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+/* ---------- terminal ---------- */
+
+.terminal {
+  height: 100%;
+  padding: var(--space-2);
+  background: var(--terminal-bg);
+}
+
+/* ---------- narrow windows and touch (§6.12) ---------- */
+
+.toolbar-back,
+.toolbar-break {
+  display: none;
+}
+
+.app {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+
+@media (max-width: 640px) {
+  .toolbar {
+    flex-wrap: wrap;
+    align-content: stretch;
+    row-gap: 0;
+    padding: 0 var(--space-2);
+  }
+
+  .toolbar-back {
+    display: inline-flex;
+  }
+
+  /* Ends the first row: title and state above, controls below. */
+  .toolbar-break {
+    display: block;
+    flex-basis: 100%;
+  }
+
+  .toolbar > * {
+    height: var(--toolbar-row-h);
+  }
+
+  .toolbar > .toolbar-break {
+    height: 0;
+  }
+
+  .toolbar-controls,
+  .toolbar-views {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .toolbar-controls {
+    flex: 1 1 0;
+    gap: var(--space-half);
+  }
+
+  .toolbar-controls > .menu {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  /* The model name gives way first, so the controls share one row. */
+  .toolbar-controls > .menu:first-child {
+    flex: 1 1 0;
+  }
+
+  .toolbar .menu-trigger {
+    max-width: 100%;
+  }
+
+  .toolbar-views {
+    margin-left: auto;
+  }
+
+  .messages-inner {
+    padding-right: var(--space-3);
+    padding-left: var(--space-3);
+  }
+
+  .dock {
+    padding: var(--space-2) var(--space-2) var(--space-3);
+  }
+
+  .popover {
+    max-width: calc(100vw - var(--space-4));
+  }
+
+  .memory {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 2fr) minmax(0, 3fr);
+  }
+}
+
+/* Nothing can be pointed at without pressing it, so what a row reveals on
+   hover is simply there. */
+@media (hover: none) {
+  .row-action,
+  .row-actions {
+    position: static;
+    opacity: 1;
+  }
+}
+
+/* ---------- attachments in the input dock (UI-DESIGN 6.6) ---------- */
+
+.composer {
+  flex-wrap: wrap;
+}
+
+.composer[data-dragging] {
+  outline: 2px dashed var(--accent);
+  outline-offset: 2px;
+}
+
+.composer-attachments {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  padding-bottom: var(--space-1);
+}
+
+.attachment {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: 220px;
+  height: var(--control-h-compact);
+  padding: 0 var(--space-1) 0 var(--space-2);
+  border-radius: var(--radius-s);
+  background: var(--fill-2);
+  color: var(--label-2);
+}
+
+.attachment img {
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-s);
+  object-fit: cover;
+}
+
+.attachment-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: var(--text-footnote);
+  color: var(--label);
+}
+
+.attachment .icon-btn {
+  width: 20px;
+  height: 20px;
+}
+
+.composer-attach {
+  flex: none;
+  align-self: flex-end;
+  color: var(--label-3);
+}
+
+.composer-error {
+  flex: 1 0 100%;
+  padding: 0 var(--space-2);
+  color: var(--danger);
+  font: var(--text-footnote);
+}
+
+/* ---------- a menu at the pointer (UI-DESIGN 6.7) ---------- */
+
+.context-menu {
+  position: fixed;
+  z-index: 40;
+  min-width: 168px;
+  padding: var(--space-1);
+  border-radius: var(--radius-l);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-pop);
+  animation: context-in var(--dur-2) var(--ease-out);
+}
+
+@keyframes context-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+
+.context-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  height: var(--control-h);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-s);
+  color: var(--label);
+  text-align: left;
+}
+
+.context-item:hover,
+.context-item:focus-visible {
+  background: var(--fill);
+}
+
+.context-item .icon {
+  color: var(--label-3);
+}
+
+.context-item[data-danger] {
+  color: var(--danger);
+}
+
+.context-item[data-danger] .icon {
+  color: var(--danger);
+}
+
+.file-error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  color: var(--danger);
+  font: var(--text-footnote);
+}

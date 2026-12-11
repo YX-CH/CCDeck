@@ -1,0 +1,1130 @@
+/* Reset, typography, controls and the dynamic icons. Values come from tokens.css only. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--label);
+  font: var(--text-body);
+  -webkit-font-smoothing: antialiased;
+  cursor: default;
+  user-select: none;
+}
+
+h2,
+ul,
+p,
+pre,
+fieldset {
+  margin: 0;
+  padding: 0;
+}
+
+ul {
+  list-style: none;
+}
+
+button,
+input,
+textarea {
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+:focus-visible {
+  outline: var(--ring) solid var(--accent);
+  outline-offset: var(--hairline);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 28%, transparent);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--fill) transparent;
+}
+
+pre,
+code {
+  font: var(--text-mono);
+}
+
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-only {
+  position: absolute;
+  width: var(--hairline);
+  height: var(--hairline);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Layer 0: with a system material behind the window, the page stops painting over it. */
+:root[data-material="mica"],
+:root[data-material="mica"] body {
+  background: transparent;
+}
+
+/* ---------- buttons ---------- */
+
+.btn,
+.icon-btn {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-s);
+  cursor: pointer;
+  /* Pressing responds on the next frame; releasing springs back (§4.2). */
+  transition:
+    transform var(--spring-soft-dur) var(--spring-soft),
+    opacity var(--dur-1) var(--ease-out);
+}
+
+/* Pointing at a control lifts it a hair; the movement is the same spring. */
+.btn:hover:not(:disabled),
+.icon-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.btn {
+  gap: var(--space-1);
+  height: var(--control-h);
+  padding: 0 var(--space-3);
+  background: var(--fill);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+
+.icon-btn {
+  width: var(--control-h);
+  height: var(--control-h);
+  color: var(--label-2);
+}
+
+/* Hover and press deepen the control with an overlay, so only opacity changes. */
+.btn::after,
+.icon-btn::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--fill);
+  content: "";
+  opacity: 0;
+  transition: opacity var(--dur-1) var(--ease-out);
+}
+
+.btn:hover:not(:disabled)::after,
+.icon-btn:hover:not(:disabled)::after {
+  opacity: 0.6;
+}
+
+.btn:active:not(:disabled),
+.icon-btn:active:not(:disabled) {
+  transform: scale(0.96);
+  /* The press lands at once; only the release rides the spring. */
+  transition-duration: var(--dur-1);
+  transition-timing-function: var(--ease-out);
+}
+
+.btn:active:not(:disabled)::after,
+.icon-btn:active:not(:disabled)::after {
+  opacity: 1;
+}
+
+.btn:disabled,
+.icon-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.btn.ghost {
+  padding: 0 var(--space-2);
+  background: none;
+  font-weight: inherit;
+}
+
+.btn.accent,
+.icon-btn.accent {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.btn.danger {
+  color: var(--danger);
+}
+
+.btn.wide {
+  width: 100%;
+}
+
+.icon-btn.round {
+  border-radius: var(--radius-full);
+}
+
+.icon-btn.round:not(.accent) {
+  background: var(--fill);
+}
+
+/* ---------- fields ---------- */
+
+.field {
+  height: var(--control-h);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-s);
+  background: var(--fill-2);
+  user-select: text;
+}
+
+.field::placeholder,
+textarea::placeholder,
+.search input::placeholder {
+  color: var(--label-3);
+}
+
+.field[aria-invalid="true"] {
+  outline: var(--ring) solid var(--danger);
+  outline-offset: var(--hairline);
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--control-h);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-s);
+  background: var(--fill-2);
+  color: var(--label-3);
+}
+
+.search:focus-within {
+  outline: var(--ring) solid var(--accent);
+  outline-offset: var(--hairline);
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  outline: none;
+  color: var(--label);
+  user-select: text;
+}
+
+.switch-row {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--row-h);
+  padding: 0 var(--space-2);
+  color: var(--label-2);
+  cursor: pointer;
+}
+
+.switch-row > span:first-child {
+  flex: 1;
+}
+
+.switch {
+  position: relative;
+  flex: none;
+  width: var(--switch-w);
+  height: var(--icon);
+  margin: 0;
+  border-radius: var(--radius-full);
+  background: var(--fill);
+  appearance: none;
+  cursor: pointer;
+  transition: background-color var(--dur-1) var(--ease-out);
+}
+
+.switch::after {
+  position: absolute;
+  top: var(--space-half);
+  left: var(--space-half);
+  width: calc(var(--icon) - var(--space-1));
+  height: calc(var(--icon) - var(--space-1));
+  border-radius: var(--radius-full);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-card);
+  content: "";
+  transition: transform var(--spring-soft-dur) var(--spring-soft);
+}
+
+.switch:checked {
+  background: var(--ok);
+}
+
+.switch:checked::after {
+  transform: translateX(calc(var(--switch-w) - var(--icon)));
+}
+
+/* ---------- icons ---------- */
+
+.icon,
+.state-icon {
+  flex: none;
+  width: var(--icon);
+  height: var(--icon);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon *,
+.state-icon svg > * {
+  vector-effect: non-scaling-stroke;
+}
+
+.icon-large {
+  width: var(--icon-large);
+  height: var(--icon-large);
+}
+
+/* The glyph turns in place while the action it starts runs (refresh, §5.3). */
+.icon-spin {
+  animation: spin var(--loop-spin) linear infinite;
+}
+
+/* Two icons in one slot; the state change cross-fades them (§4.3, §6.6). */
+.swap {
+  display: grid;
+}
+
+.swap > * {
+  grid-area: 1 / 1;
+  transition:
+    opacity var(--dur-2) var(--ease-out),
+    transform var(--spring-pop-dur) var(--spring-pop);
+}
+
+.swap > :last-child,
+.swap[data-on] > :first-child {
+  opacity: 0;
+  transform: scale(0.5);
+}
+
+.swap[data-on] > :last-child {
+  opacity: 1;
+  transform: none;
+}
+
+/* Dynamic icons (§5.2): colour and motion per state. */
+.state-icon * {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.state-idle {
+  color: var(--label-3);
+}
+
+.state-generating,
+.state-done {
+  color: var(--ok);
+}
+
+.state-thinking,
+.state-waiting,
+.state-tool,
+.state-compacting {
+  color: var(--label-2);
+}
+
+.state-approval {
+  color: var(--accent);
+}
+
+.state-failed,
+.state-disconnected {
+  color: var(--danger);
+}
+
+.state-icon .bar {
+  animation: bars var(--loop-bars) var(--ease-move) infinite;
+}
+
+.state-icon .bar:nth-child(3) {
+  animation-delay: calc(var(--loop-bars) / -3);
+}
+
+.state-icon .bar:nth-child(4) {
+  animation-delay: calc(var(--loop-bars) / -1.5);
+}
+
+.state-icon .breathe {
+  animation: breathe var(--loop-breathe) var(--ease-move) infinite;
+}
+
+.state-icon .spin {
+  animation: spin var(--loop-spin) linear infinite;
+}
+
+.state-icon .converge-left {
+  animation: converge var(--loop-converge) var(--ease-move) infinite;
+}
+
+.state-icon .converge-right {
+  --toward: -1;
+  animation: converge var(--loop-converge) var(--ease-move) infinite;
+}
+
+/* Spreads twice when the state arrives, then rests. */
+.state-icon .ripple {
+  animation: ripple var(--loop-bars) var(--ease-out) 2 both;
+}
+
+.state-icon .draw {
+  stroke-dasharray: 1;
+  animation: draw var(--dur-3) var(--ease-out) both;
+}
+
+.state-icon .shake {
+  animation: shake var(--dur-3) var(--ease-move);
+}
+
+/* A standing mark, not an event: the static frame says which state it is. */
+.state-icon[data-still] * {
+  animation: none;
+}
+
+.state-icon[data-still] .ripple {
+  opacity: 0;
+}
+
+/* Loops play wherever they are in view (§5.4); out of view they hold their
+   place and go on from it when they come back. */
+[data-offscreen],
+[data-offscreen] * {
+  animation-play-state: paused;
+}
+
+/* Tool icons (§5.6): the glyph of the operation acts it out while the call
+   runs, then rests on its static frame. The colour says how the call stands. */
+.tool-icon {
+  overflow: visible;
+  transition: color var(--dur-2) var(--ease-out);
+}
+
+.tool-icon[data-state="running"] {
+  color: var(--label-2);
+}
+
+.tool-icon[data-state="done"] {
+  color: var(--ok);
+}
+
+.tool-icon[data-state="failed"] {
+  color: var(--danger);
+}
+
+.tool-icon .t-dot {
+  fill: currentColor;
+  stroke: none;
+}
+
+/* The result arriving on screen: one pop, or one shake. Replayed history rests. */
+.tool-icon[data-fresh][data-state="done"] {
+  animation: tool-settle var(--spring-pop-dur) var(--spring-pop);
+}
+
+.tool-icon[data-fresh][data-state="failed"] {
+  animation: shake var(--dur-3) var(--ease-move);
+}
+
+.tool-icon[data-state="running"] .t-pupil {
+  animation: tool-look var(--loop-glyph) var(--ease-move) infinite;
+}
+
+.tool-icon[data-state="running"] :is(.t-draw-a, .t-draw-b) {
+  stroke-dasharray: 1 2;
+}
+
+.tool-icon[data-state="running"] .t-draw-a {
+  animation: tool-draw-a var(--loop-glyph) var(--ease-move) infinite;
+}
+
+.tool-icon[data-state="running"] .t-draw-b {
+  animation: tool-draw-b var(--loop-glyph) var(--ease-move) infinite;
+}
+
+.tool-icon[data-state="running"] .t-pen {
+  animation: tool-pen var(--loop-glyph) var(--ease-move) infinite;
+}
+
+.tool-icon[data-state="running"] .t-cursor {
+  animation: blink var(--loop-blink) steps(1) infinite;
+}
+
+.tool-icon[data-state="running"] .t-lens {
+  animation: tool-circle var(--loop-glyph) linear infinite;
+}
+
+.tool-icon[data-state="running"] .t-orbit {
+  animation: spin calc(var(--loop-glyph) * 2) linear infinite;
+}
+
+.tool-icon[data-state="running"] .t-meridian {
+  animation: tool-turn var(--loop-glyph) var(--ease-move) infinite;
+}
+
+.tool-icon[data-state="running"] .t-star {
+  animation: tool-twinkle var(--loop-glyph) var(--ease-move) infinite;
+}
+
+.tool-icon[data-state="running"] .t-plug {
+  animation: tool-plug var(--loop-glyph) var(--ease-move) infinite;
+}
+
+.tool-icon[data-state="running"] .t-nut {
+  animation: tool-ratchet var(--loop-glyph) var(--ease-move) infinite;
+}
+
+/* Choice icons (§5.3): the current effort and permission mode. They change
+   only when the value does; nothing here loops. */
+.effort-icon,
+.permission-icon {
+  flex: none;
+  width: var(--icon);
+  height: var(--icon);
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The unfilled bars stay as a faint frame so the level is legible at rest. */
+.effort-bar {
+  opacity: 0.3;
+  transform: scaleY(0.4);
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  transition:
+    opacity var(--dur-2) var(--ease-out),
+    transform var(--dur-2) var(--ease-out);
+}
+
+.effort-bar:nth-child(2) {
+  transition-delay: var(--stagger);
+}
+
+.effort-bar:nth-child(3) {
+  transition-delay: calc(var(--stagger) * 2);
+}
+
+.effort-bar:nth-child(4) {
+  transition-delay: calc(var(--stagger) * 3);
+}
+
+.effort-bar:nth-child(5) {
+  transition-delay: calc(var(--stagger) * 4);
+}
+
+.effort-bar[data-on] {
+  opacity: 1;
+  transform: none;
+}
+
+.permission-glyph {
+  opacity: 0;
+  transition: opacity var(--dur-2) var(--ease-out);
+}
+
+.permission-icon[data-mode="default"] .permission-glyph-default,
+.permission-icon[data-mode="edits"] .permission-glyph-edits,
+.permission-icon[data-mode="plan"] .permission-glyph-plan,
+.permission-icon[data-mode="auto"] .permission-glyph-auto {
+  opacity: 1;
+}
+
+@keyframes bars {
+  0%,
+  100% {
+    transform: scaleY(0.4);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(0.7);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes converge {
+  50% {
+    transform: translateX(calc(var(--toward, 1) * var(--hairline)));
+  }
+}
+
+@keyframes ripple {
+  from {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes shake {
+  25% {
+    transform: translateX(calc(var(--shake) * -1));
+  }
+  75% {
+    transform: translateX(var(--shake));
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Tool icons. Distances are in the icon's own 16 grid. */
+@keyframes tool-settle {
+  from {
+    transform: scale(0.78);
+  }
+}
+
+@keyframes tool-look {
+  0%,
+  100% {
+    transform: translateX(-1.5px);
+  }
+  50% {
+    transform: translateX(1.5px);
+  }
+}
+
+/* Two strokes drawn in turn, held, then cleared together. */
+@keyframes tool-draw-a {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 1;
+  }
+  35%,
+  85% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes tool-draw-b {
+  0%,
+  35% {
+    stroke-dashoffset: 1;
+    opacity: 1;
+  }
+  70%,
+  85% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes tool-pen {
+  0%,
+  100% {
+    transform: none;
+  }
+  35% {
+    transform: translate(1.5px, -0.5px);
+  }
+}
+
+/* A circle of radius 1 without turning the lens itself. */
+@keyframes tool-circle {
+  from {
+    transform: rotate(0turn) translateX(1px) rotate(0turn);
+  }
+  to {
+    transform: rotate(1turn) translateX(1px) rotate(-1turn);
+  }
+}
+
+@keyframes tool-turn {
+  50% {
+    transform: scaleX(0.15);
+  }
+}
+
+/* A quarter turn lands the star on itself, so the loop has no seam. */
+@keyframes tool-twinkle {
+  50% {
+    transform: rotate(45deg) scale(0.72);
+  }
+  100% {
+    transform: rotate(90deg);
+  }
+}
+
+@keyframes tool-plug {
+  50% {
+    transform: translateY(-1.25px);
+  }
+}
+
+/* One flat of the hexagon per loop: it lands on itself. */
+@keyframes tool-ratchet {
+  to {
+    transform: rotate(60deg);
+  }
+}
+
+/* ---------- lists ---------- */
+
+.group-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: var(--row-h);
+  padding: 0 var(--space-2);
+  color: var(--label-2);
+  font: var(--text-caption);
+  letter-spacing: var(--tracking-caption);
+}
+
+.group-title .num {
+  color: var(--label-3);
+}
+
+.group-action {
+  margin-left: auto;
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-radius: var(--radius-s);
+  transition: background-color var(--dur-1) var(--ease-out);
+}
+
+.row:hover,
+.row[data-active] {
+  background: var(--fill);
+}
+
+.row-main {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: var(--row-h);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-s);
+  text-align: left;
+  cursor: pointer;
+}
+
+.row-title,
+.row-sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.row-sub {
+  color: var(--label-2);
+  font: var(--text-footnote);
+}
+
+.row-meta {
+  flex: none;
+  color: var(--label-3);
+  font: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.row-mark {
+  display: flex;
+  color: var(--label-3);
+}
+
+/* Secondary actions take no room until the row is pointed at or focused (§5.3). */
+.row-action {
+  position: absolute;
+  right: 0;
+  opacity: 0;
+}
+
+.row:hover > .row-action,
+.row-action:focus-visible {
+  opacity: 1;
+}
+
+/* More than one action on a row: they appear together, side by side. */
+.row-actions {
+  position: absolute;
+  right: 0;
+  display: flex;
+  opacity: 0;
+}
+
+.row-actions > .row-action {
+  position: static;
+  opacity: 1;
+}
+
+.row:hover > .row-actions,
+.row-actions:focus-within {
+  opacity: 1;
+}
+
+.row:hover > .row-main:has(+ .row-action, + .row-actions) > .row-meta,
+.row:has(> .row-action:focus-visible, > .row-actions:focus-within) > .row-main > .row-meta {
+  visibility: hidden;
+}
+
+.badge {
+  flex: none;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--fill);
+  color: var(--label-2);
+  font: var(--text-caption);
+}
+
+/* ---------- popovers and menus (layer 3) ---------- */
+
+.popover {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + var(--space-1));
+  padding: var(--space-1);
+  border-radius: var(--radius-l);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-pop);
+  /* Grows out of its trigger with a small overshoot, and goes back to it (§4.2 rule 9). */
+  transform-origin: top right;
+  transition:
+    opacity var(--spring-soft-dur) var(--spring-soft),
+    transform var(--spring-pop-dur) var(--spring-pop);
+}
+
+@starting-style {
+  .popover {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+.popover[data-align="end"] {
+  right: 0;
+}
+
+.popover[data-align="start"] {
+  left: 0;
+  transform-origin: top left;
+}
+
+/* Opens upwards, for a trigger at the foot of the window. */
+.popover[data-side="top"] {
+  top: auto;
+  bottom: calc(100% + var(--space-1));
+  transform-origin: bottom left;
+}
+
+.popover[data-closing] {
+  opacity: 0;
+  transform: scale(0.96);
+  transition-duration: var(--dur-2);
+  transition-timing-function: var(--ease-in);
+  pointer-events: none;
+}
+
+.popover-title {
+  padding: var(--space-1) var(--space-2);
+  font: var(--text-headline);
+}
+
+.popover-empty {
+  padding: var(--space-1) var(--space-2);
+  color: var(--label-2);
+}
+
+.menu {
+  position: relative;
+  flex: none;
+}
+
+.menu-trigger {
+  max-width: calc(var(--sidebar-w) * 0.75);
+}
+
+.menu-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* A choice whose icon reflects the selected value (UI-DESIGN §5.3). */
+.menu-icon {
+  display: flex;
+  flex: none;
+  color: var(--label-3);
+  transition: color var(--dur-1) var(--ease-out);
+}
+
+.menu-trigger:hover .menu-icon,
+.menu-trigger[aria-expanded="true"] .menu-icon {
+  color: var(--label-2);
+}
+
+.menu-caret,
+.card-chevron,
+.row-chevron {
+  display: flex;
+  flex: none;
+  color: var(--label-3);
+  transition: transform var(--dur-3) var(--ease-out);
+}
+
+.menu-caret {
+  transform: rotate(90deg);
+}
+
+.menu-caret[data-open] {
+  transform: rotate(-90deg);
+}
+
+.card-chevron[data-open],
+.row-chevron[data-open] {
+  transform: rotate(90deg);
+}
+
+.menu-list {
+  min-width: 100%;
+  width: max-content;
+  /* A list taller than the window scrolls inside it (UI-DESIGN §6.7). */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--row-h);
+  padding: 0 var(--space-3) 0 var(--space-2);
+  border-radius: var(--radius-s);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.menu-item[data-cursor] {
+  background: var(--fill);
+}
+
+.menu-check {
+  display: flex;
+  flex: none;
+  width: var(--icon);
+  color: var(--accent);
+}
+
+/* ---------- segmented control ---------- */
+
+.segmented {
+  position: relative;
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(var(--count), 1fr);
+  height: var(--control-h);
+  padding: var(--space-half);
+  border-radius: var(--radius-s);
+  background: var(--fill);
+}
+
+.segmented-thumb {
+  position: absolute;
+  top: var(--space-half);
+  bottom: var(--space-half);
+  left: var(--space-half);
+  width: calc((100% - var(--space-1)) / var(--count));
+  border-radius: calc(var(--radius-s) - var(--space-half));
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-card);
+  transform: translateX(calc(var(--index) * 100%));
+  transition: transform var(--spring-pop-dur) var(--spring-pop);
+}
+
+.segment {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-3);
+  border-radius: calc(var(--radius-s) - var(--space-half));
+  color: var(--label-2);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  transition: color var(--dur-1) var(--ease-out);
+}
+
+.segment[aria-selected="true"] {
+  color: var(--label);
+}
+
+.segment:disabled {
+  color: var(--label-3);
+  cursor: default;
+}
+
+.segment-flag {
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--accent);
+}
+
+/* ---------- collapse ---------- */
+
+/* Height opens through the grid track, which keeps the transition off `height` (§4.2 rule 6). */
+.collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--dur-3) var(--ease-out);
+}
+
+.collapse[data-open] {
+  grid-template-rows: 1fr;
+}
+
+.collapse-inner {
+  min-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity var(--dur-3) var(--ease-out);
+}
+
+.collapse[data-open] > .collapse-inner {
+  opacity: 1;
+}
+
+/* ---------- empty state ---------- */
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  height: 100%;
+  padding: var(--space-5);
+  color: var(--label-3);
+  /* The icon lands first, the title follows it up (§4.3). */
+  animation: rise-in var(--spring-soft-dur) var(--spring-soft) both;
+}
+
+.empty .icon-large {
+  animation: pop-in var(--spring-pop-dur) var(--spring-pop) both;
+}
+
+.empty-title {
+  color: var(--label-2);
+  font: var(--text-large);
+  letter-spacing: var(--tracking-title);
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-2));
+  }
+}
+
+/* ---------- reduced motion (§4.4) ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  /* Movement and scale become short fades; loops rest on their static frame. */
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-property: opacity, background-color, color !important;
+    transition-duration: var(--dur-2) !important;
+    transition-timing-function: var(--ease-out) !important;
+  }
+
+  .state-icon .ripple {
+    opacity: 0;
+  }
+}

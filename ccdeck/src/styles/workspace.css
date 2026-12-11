@@ -1,0 +1,1811 @@
+/* Project home, the project top bar and feature pages (docs/UI-DESIGN.md §6.14–§6.16).
+   Values come from tokens.css only. */
+
+/* ---------- project home (layer 0) ---------- */
+
+/* On the window itself, like the session list (§3.5 layer 0). */
+.home {
+  height: 100%;
+  overflow-y: auto;
+  animation: page-in var(--spring-soft-dur) var(--spring-soft) both;
+}
+
+.home-inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: min(100%, calc(var(--content-w) + var(--space-6) * 2));
+  min-height: 100%;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-5);
+}
+
+.home-inner > .empty {
+  flex: 1;
+}
+
+.home-head {
+  display: flex;
+  flex: none;
+  align-items: flex-end;
+  gap: var(--space-4);
+  min-height: var(--control-h);
+}
+
+.home-head > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.home-title {
+  font: var(--text-large);
+  letter-spacing: var(--tracking-title);
+}
+
+.home-sub {
+  margin-top: var(--space-1);
+  color: var(--label-2);
+  font: var(--text-body);
+}
+
+.home-list {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: var(--space-half);
+}
+
+/* The first screen of rows rises one after another, six at most (§4.2 rule 7). */
+.home-project {
+  animation: row-in var(--spring-soft-dur) var(--spring-soft) both;
+}
+
+.home-project:nth-child(2) {
+  animation-delay: var(--stagger);
+}
+
+.home-project:nth-child(3) {
+  animation-delay: calc(var(--stagger) * 2);
+}
+
+.home-project:nth-child(4) {
+  animation-delay: calc(var(--stagger) * 3);
+}
+
+.home-project:nth-child(5) {
+  animation-delay: calc(var(--stagger) * 4);
+}
+
+.home-project:nth-child(6) {
+  animation-delay: calc(var(--stagger) * 5);
+}
+
+.home-project .row-main {
+  min-height: var(--row-h-double);
+}
+
+.home-project-state {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--icon-large);
+  color: var(--label-2);
+  transform-origin: center;
+  transition: transform var(--spring-pop-dur) var(--spring-pop);
+}
+
+/* Pointing at a project opens its folder a little. */
+.home-project:hover .home-project-state {
+  transform: scale(1.12);
+}
+
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-2)) scale(0.98);
+  }
+}
+
+.home-project-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.home-project-text .row-title {
+  flex: none;
+}
+
+.home-time {
+  min-width: 6ch;
+  text-align: right;
+}
+
+.home-foot {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: auto;
+  padding-top: var(--space-4);
+  border-top: var(--hairline) solid var(--separator);
+}
+
+.home-loading {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  color: var(--label-2);
+}
+
+/* ---------- project workspace: top bar (layer 2) ---------- */
+
+.workspace {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  /* Entering a project rises out of the project list (§4.3). */
+  animation: page-in var(--spring-soft-dur) var(--spring-soft) both;
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-2)) scale(0.992);
+  }
+}
+
+.topbar {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  /* One row even in a narrow window: only the chat toolbar doubles (§6.12). */
+  height: var(--toolbar-row-h);
+  padding: 0 var(--space-2) 0 var(--space-3);
+  background: var(--material);
+  backdrop-filter: var(--blur);
+}
+
+.topbar::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: var(--hairline);
+  background: var(--separator);
+  content: "";
+}
+
+.topbar-lead {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.topbar-name {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font: var(--text-headline);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- project workspace: other projects (§6.15) ---------- */
+
+.peers {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.peer {
+  --tone: var(--label-3);
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: var(--control-h-compact);
+  padding: 0 var(--space-2) 0 var(--space-1);
+  border-radius: var(--radius-full);
+  background: var(--fill-2);
+  color: var(--label-2);
+  font: var(--text-caption);
+  letter-spacing: var(--tracking-caption);
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out),
+    transform var(--spring-soft-dur) var(--spring-soft);
+  animation: peer-in var(--spring-soft-dur) var(--spring-soft) both;
+}
+
+.peer:hover {
+  background: var(--fill);
+  color: var(--label);
+  transform: translateY(-1px);
+}
+
+.peer:active {
+  transform: scale(0.96);
+  transition-duration: var(--dur-1);
+  transition-timing-function: var(--ease-out);
+}
+
+.peer-name {
+  max-width: calc(var(--space-6) * 3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Finished unseen: green, and the arrival is meant to be noticed. */
+.peer[data-tone="done"] {
+  --tone: var(--ok);
+  background: var(--ok-fill);
+  color: var(--label);
+}
+
+/* Waiting for the user (a question, an approval): yellow, same arrival. */
+.peer[data-tone="approval"] {
+  --tone: var(--warn);
+  background: var(--warn-fill);
+  color: var(--label);
+}
+
+.peer[data-tone="approval"] .state-icon {
+  color: var(--warn);
+}
+
+.peer[data-tone="done"],
+.peer[data-tone="approval"] {
+  animation: peer-call var(--spring-bounce-dur) var(--spring-bounce) both;
+}
+
+/* A ring spreads from the marker twice, then rests (like the approval dot, §5.3). */
+.peer[data-tone="done"]::after,
+.peer[data-tone="approval"]::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 var(--stroke) var(--tone);
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  animation: peer-ring var(--loop-bars) var(--ease-out) 2;
+}
+
+.peer-more {
+  padding: 0 var(--space-1);
+  color: var(--label-3);
+  font: var(--text-caption);
+}
+
+@keyframes peer-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+@keyframes peer-call {
+  from {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+}
+
+@keyframes peer-ring {
+  from {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.18, 1.5);
+  }
+}
+
+/* Too little room beside the tabs for names: the markers stand alone. The
+   width is written out because custom properties cannot be used in a media
+   condition (§9). */
+@media (max-width: 960px) {
+  .peer {
+    padding: 0 var(--space-1);
+  }
+
+  .peer-name {
+    display: none;
+  }
+}
+
+.topbar-tail {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: var(--control-h-compact);
+  justify-content: flex-end;
+}
+
+/* ---------- project workspace: tabs ---------- */
+
+.tabs {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-half);
+}
+
+/* The chosen view is a raised chip that slides between tabs on a spring (§6.15).
+   The position and width are measured from the chosen tab. */
+.tab-thumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--tab-w, 0px);
+  height: var(--tab-h, var(--control-h));
+  border-radius: var(--radius-s);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-card);
+  transform: translateX(var(--tab-x, 0px));
+  pointer-events: none;
+  transition:
+    transform var(--spring-pop-dur) var(--spring-pop),
+    width var(--spring-pop-dur) var(--spring-pop);
+}
+
+.tab {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--tab-h, var(--control-h));
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-s);
+  color: var(--label-2);
+  font: var(--text-body);
+  font-weight: var(--weight-medium);
+  /* A label never breaks: a squeezed tab used to stand its two characters on end. */
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out),
+    transform var(--spring-soft-dur) var(--spring-soft);
+}
+
+.tab:hover {
+  color: var(--label);
+  background: var(--fill-2);
+}
+
+.tab:active {
+  transform: scale(0.96);
+  /* The press lands at once; only the release rides the spring. */
+  transition-duration: var(--dur-1);
+  transition-timing-function: var(--ease-out);
+}
+
+.tab[data-active] {
+  color: var(--label);
+}
+
+/* The chip already lifts the chosen tab; hovering it would only muddy the chip. */
+.tab[data-active]:hover {
+  background: none;
+}
+
+/* ---------- nav icons (dynamic, §5.3) ---------- */
+
+.nav-icon {
+  flex: none;
+  width: var(--icon);
+  height: var(--icon);
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform-origin: center;
+  transition:
+    color var(--dur-2) var(--ease-out),
+    transform var(--spring-soft-dur) var(--spring-soft);
+}
+
+.tab[data-active] .nav-icon {
+  color: var(--accent);
+  /* Choosing a view makes its icon hop once; the state animations are on its parts. */
+  animation: nav-pop var(--spring-pop-dur) var(--spring-pop);
+}
+
+.tab:hover:not([data-active]) .nav-icon {
+  transform: translateY(-1px) scale(1.06);
+}
+
+@keyframes nav-pop {
+  0% {
+    transform: scale(0.78);
+  }
+  55% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.nav-icon > * {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Features: the tiles step down while the project is being scanned. */
+.nav-icon[data-busy] .nav-tile {
+  animation: nav-tiles var(--loop-breathe) var(--ease-move) infinite;
+}
+
+.nav-icon[data-busy] .nav-tile:nth-child(2) {
+  animation-delay: calc(var(--loop-breathe) * 0.12);
+}
+
+.nav-icon[data-busy] .nav-tile:nth-child(3) {
+  animation-delay: calc(var(--loop-breathe) * 0.36);
+}
+
+.nav-icon[data-busy] .nav-tile:nth-child(4) {
+  animation-delay: calc(var(--loop-breathe) * 0.24);
+}
+
+@keyframes nav-tiles {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.62);
+    opacity: 0.55;
+  }
+}
+
+/* Conversation: three dots type while a turn runs; an alert dot takes their
+   place when a tool waits for approval. */
+.nav-icon[data-busy]:not([data-alert]) .nav-dot {
+  animation: nav-dot var(--loop-bars) var(--ease-out) infinite;
+}
+
+.nav-icon[data-busy]:not([data-alert]) .nav-dot:nth-of-type(2) {
+  animation-delay: calc(var(--loop-bars) * 0.15);
+}
+
+.nav-icon[data-busy]:not([data-alert]) .nav-dot:nth-of-type(3) {
+  animation-delay: calc(var(--loop-bars) * 0.3);
+}
+
+@keyframes nav-dot {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  30% {
+    transform: translateY(-1px);
+    opacity: 1;
+  }
+}
+
+/* Waiting for approval (§5.3): accent dot, the pulse plays twice and rests. */
+.nav-alert {
+  fill: var(--accent);
+  stroke: none;
+}
+
+.nav-icon[data-alert] .nav-alert {
+  animation: nav-alert calc(var(--loop-breathe) * 0.75) var(--ease-out) 2;
+}
+
+@keyframes nav-alert {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.45);
+  }
+}
+
+/* Memory: the ribbon drops once when the view opens. One-shot, no state to loop on. */
+.nav-icon[data-active] .nav-ribbon {
+  transform-origin: top center;
+  animation: nav-ribbon var(--spring-bounce-dur) var(--spring-bounce) 1;
+}
+
+@keyframes nav-ribbon {
+  from {
+    transform: scaleY(0.4);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* Terminal: the cursor blinks while the view is open. */
+.nav-icon[data-live] .nav-cursor {
+  animation: nav-cursor var(--loop-blink) steps(1, end) infinite;
+}
+
+@keyframes nav-cursor {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ---------- project workspace: body ---------- */
+
+/* Content is layer 1; only the conversations keep their list on the window. */
+.workspace-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: var(--surface);
+}
+
+.workspace-body[data-tab="chat"],
+.workspace-body[data-tab="memory"] {
+  background: none;
+}
+
+/* Each view arrives with the view-switch motion (§4.3): a short rise on the
+   soft spring, and a plain fade so the leaving view can go at the same time. */
+.workspace-body > :not([hidden]) {
+  transition:
+    opacity var(--dur-4) var(--ease-out),
+    transform var(--spring-soft-dur) var(--spring-soft);
+}
+
+@starting-style {
+  .workspace-body > :not([hidden]) {
+    opacity: 0;
+    transform: translateY(var(--space-2)) scale(0.992);
+  }
+}
+
+.workspace-body > * {
+  height: 100%;
+}
+
+.tab-slot {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.tab-slot[hidden] {
+  display: none;
+}
+
+/* ---------- conversations: the session rail (layer 0) ---------- */
+
+.chat-workspace {
+  display: grid;
+  grid-template-columns: var(--rail-w) minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+}
+
+.session-rail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-height: 0;
+  padding: var(--space-2) var(--space-2) var(--space-3);
+}
+
+.rail-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.rail-head .group-title {
+  flex: 1;
+}
+
+.rail-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* Sessions enter the same way the project list does. */
+.rail-scroll > ul > li {
+  animation: row-in var(--spring-soft-dur) var(--spring-soft) both;
+}
+
+.rail-scroll > ul > li:nth-child(2) {
+  animation-delay: var(--stagger);
+}
+
+.rail-scroll > ul > li:nth-child(3) {
+  animation-delay: calc(var(--stagger) * 2);
+}
+
+.rail-scroll > ul > li:nth-child(4) {
+  animation-delay: calc(var(--stagger) * 3);
+}
+
+.rail-scroll > ul > li:nth-child(5) {
+  animation-delay: calc(var(--stagger) * 4);
+}
+
+.rail-scroll > ul > li:nth-child(6) {
+  animation-delay: calc(var(--stagger) * 5);
+}
+
+.rail-empty {
+  padding: var(--space-2);
+  color: var(--label-3);
+  font: var(--text-body);
+}
+
+/* ---------- the sidebar: sessions or files, folding to a strip ---------- */
+
+/* The column snaps to its new width (§4.2 rule 6: no transition on a large
+   area's width); what is inside rises in on the soft spring instead. */
+.chat-workspace[data-side="collapsed"] {
+  grid-template-columns: var(--rail-strip-w) minmax(0, 1fr);
+}
+
+.rail-head .segmented {
+  flex: 1;
+  min-width: 0;
+}
+
+.rail-head > .icon-btn {
+  flex: none;
+}
+
+.side-pane {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  animation: side-in var(--spring-soft-dur) var(--spring-soft) both;
+}
+
+.side-strip {
+  align-items: center;
+  padding-right: var(--space-2);
+  padding-left: var(--space-2);
+}
+
+.side-strip > .icon-btn {
+  animation: side-in var(--spring-soft-dur) var(--spring-soft) both;
+}
+
+.side-strip > .icon-btn[data-active] {
+  background: var(--fill);
+  color: var(--label);
+}
+
+.side-strip > .icon-btn:first-child {
+  margin-bottom: var(--space-2);
+}
+
+@keyframes side-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--space-2) * -1));
+  }
+}
+
+.rail-loading {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-4);
+  color: var(--label-2);
+}
+
+/* ---------- file tree ---------- */
+
+.file-tree {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.file-row {
+  overflow: hidden;
+}
+
+.file-row > .row-main {
+  gap: var(--space-1);
+  min-height: var(--control-h-compact);
+  padding-left: calc(var(--space-1) + var(--depth, 0) * var(--tree-indent));
+}
+
+.file-row > .row-action {
+  width: var(--control-h-compact);
+  height: var(--control-h-compact);
+}
+
+.file-row .row-chevron[data-hidden] {
+  visibility: hidden;
+}
+
+.file-glyph {
+  display: flex;
+  flex: none;
+  color: var(--label-3);
+  transition: color var(--dur-1) var(--ease-out);
+}
+
+.file-row:has(> .row-main > .row-chevron:not([data-hidden])) .file-glyph {
+  color: var(--label-2);
+}
+
+/* ---------- feature list ---------- */
+
+.feature-list-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: calc(var(--content-w) + var(--space-5) * 2);
+  min-height: 0;
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-5);
+  overflow-y: auto;
+}
+
+.feature-list-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.feature-list-head .pane-title {
+  flex: 1;
+}
+
+.feature-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+/* Feature rows arrive in sequence like every other list (§6.16). */
+.feature-row {
+  animation: row-in var(--spring-soft-dur) var(--spring-soft) both;
+}
+
+.feature-row:nth-child(2) {
+  animation-delay: var(--stagger);
+}
+
+.feature-row:nth-child(3) {
+  animation-delay: calc(var(--stagger) * 2);
+}
+
+.feature-row:nth-child(4) {
+  animation-delay: calc(var(--stagger) * 3);
+}
+
+.feature-row:nth-child(5) {
+  animation-delay: calc(var(--stagger) * 4);
+}
+
+.feature-row:nth-child(6) {
+  animation-delay: calc(var(--stagger) * 5);
+}
+
+/* A feature row carries its own icon, so it is taller than a plain list row. */
+.feature-main {
+  gap: var(--space-3);
+  min-height: var(--row-h-feature);
+  padding: var(--space-2) var(--space-3);
+}
+
+.feature-main .row-title {
+  flex: none;
+  font: var(--text-content);
+  font-weight: var(--weight-strong);
+}
+
+.feature-icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--icon-tile);
+  height: var(--icon-tile);
+  overflow: hidden;
+  border-radius: var(--radius-s);
+  background: var(--fill-2);
+  color: var(--label-2);
+  transform-origin: center;
+  transition: transform var(--spring-pop-dur) var(--spring-pop);
+}
+
+.feature-row:hover .feature-icon {
+  transform: scale(1.06);
+}
+
+.feature-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.feature-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-half);
+  min-width: 0;
+}
+
+.feature-text .row-title {
+  flex: none;
+}
+
+.feature-version {
+  flex: none;
+  color: var(--label-3);
+  font: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.feature-errors {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-top: var(--space-3);
+  border-top: var(--hairline) solid var(--separator);
+}
+
+.note-error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--danger);
+  font: var(--text-footnote);
+}
+
+/* ---------- feature page ---------- */
+
+.feature-view {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--surface);
+  animation: page-in var(--spring-soft-dur) var(--spring-soft) both;
+}
+
+.feature-bar {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  /* The feature bar is one row in every window width (§6.12). */
+  height: var(--toolbar-row-h);
+  padding: 0 var(--space-3);
+}
+
+.feature-bar::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: var(--hairline);
+  background: var(--separator);
+  content: "";
+}
+
+.feature-name {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font: var(--text-headline);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.feature-bar-break {
+  flex: 1;
+}
+
+.feature-frame {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  background: var(--surface);
+}
+
+.feature-error {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  color: var(--danger);
+  font: var(--text-body);
+}
+
+/* ---------- narrow windows (§6.12) ---------- */
+
+@media (max-width: 640px) {
+  .home-inner {
+    padding: var(--space-5) var(--space-4);
+  }
+
+  .home-project-state {
+    width: var(--icon);
+  }
+
+  .home-time {
+    display: none;
+  }
+
+  /* The tabs take the bar; the project name is already in the window title. */
+  .topbar {
+    padding: 0 var(--space-1);
+  }
+
+  .topbar-name {
+    display: none;
+  }
+
+  .topbar-lead {
+    flex: none;
+  }
+
+  .topbar {
+    /* The tabs stand their icon over a caption, as a phone's tab bar does. */
+    --tab-h: calc(var(--toolbar-row-h) - var(--space-1));
+    gap: var(--space-1);
+  }
+
+  .tabs {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .tab {
+    flex: 1 1 0;
+    min-width: 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1px;
+    padding: 0 var(--space-half);
+    font: var(--text-caption);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-caption);
+  }
+
+  .tab-label {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: clip;
+  }
+
+  .peer {
+    padding: 0 var(--space-half);
+  }
+
+  .topbar-tail:empty {
+    display: none;
+  }
+
+  /* One pane at a time: the rail, or the session chosen from it. */
+  .chat-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* A phone-sized window has no room for a strip beside the session either:
+     the sidebar is the list, so it does not fold. */
+  .chat-workspace[data-side="collapsed"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rail-fold {
+    display: none;
+  }
+
+  .chat-workspace[data-state="chat"] > .session-rail,
+  .chat-workspace[data-state="list"] > .chat {
+    display: none;
+  }
+
+  .feature-list-view {
+    padding: var(--space-3) var(--space-3);
+  }
+}
+
+/* ---------- project settings: skills and MCP (UI-DESIGN 6.17) ---------- */
+
+.settings-view {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  overflow: auto;
+}
+
+.settings-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.settings-note {
+  color: var(--label-3);
+  font: var(--text-footnote);
+}
+
+.settings-head .icon-btn {
+  margin-left: auto;
+}
+
+.settings-body {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+}
+
+.settings-column {
+  flex: 1;
+  min-width: 0;
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-2);
+}
+
+.settings-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2) var(--space-2);
+  font: var(--text-headline);
+}
+
+.settings-count {
+  color: var(--label-3);
+  font: var(--text-caption);
+}
+
+.settings-add {
+  margin-left: auto;
+}
+
+.settings-empty {
+  padding: var(--space-2);
+  color: var(--label-3);
+  font: var(--text-footnote);
+}
+
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.setting-row,
+.setting-row-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-width: 0;
+  text-align: left;
+}
+
+.setting-main {
+  min-height: var(--row-h-double);
+}
+
+.setting-glyph {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-s);
+  background: var(--fill-2);
+  color: var(--label-2);
+}
+
+.setting-text {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.setting-switch {
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding: 0 var(--space-2);
+}
+
+.setting-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.setting-editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2);
+}
+
+.setting-name {
+  height: var(--control-h);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-s);
+  background: var(--fill-2);
+  font: var(--text-body);
+}
+
+.setting-json {
+  min-height: 120px;
+  padding: var(--space-2);
+  border-radius: var(--radius-m);
+  background: var(--fill-2);
+  font-size: var(--text-footnote-size, 12px);
+  resize: vertical;
+}
+
+.setting-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.setting-delete {
+  margin-left: auto;
+  color: var(--label-3);
+}
+
+.setting-delete[data-confirming] {
+  color: var(--danger);
+}
+
+.setting-error {
+  color: var(--danger);
+  font: var(--text-footnote);
+}
+
+.skill-detail {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-2);
+}
+
+.skill-content {
+  max-height: 40vh;
+  overflow: auto;
+  white-space: pre-wrap;
+  font-size: var(--text-footnote-size, 12px);
+  color: var(--label-2);
+}
+
+/* ---------- how well the device is reachable (UI-DESIGN 6.11) ---------- */
+
+.remote-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-4);
+  font: var(--text-footnote);
+}
+
+.remote-banner[data-tone="warn"] {
+  color: var(--warn);
+  background: var(--warn-fill);
+}
+
+.remote-banner[data-tone="error"] {
+  color: var(--danger);
+  background: var(--fill-2);
+}
+
+/* ---------- packages being packed or unpacked (UI-DESIGN 6.18) ---------- */
+
+/*
+ * A ball at the window's right edge, halfway down: clear of the input dock
+ * and the top bar. It only animates; pointing at it grows it into the card.
+ */
+.transfer-ball {
+  /* Follows the width of the window: 40px at the design size, up to 60px on a
+     wide one, and never under a comfortable touch target. Even, so the centre
+     and the radius land on whole pixels. */
+  --ball: 40px;
+  --ball: round(nearest, clamp(max(40px, var(--control-h) + 8px), 3.2vw, 60px), 2px);
+  --card-w: min(clamp(320px, 26vw, 420px), calc(100vw - var(--space-4) * 2));
+  position: fixed;
+  top: calc(50% - var(--ball) / 2);
+  top: round(down, calc(50% - var(--ball) / 2), 1px);
+  right: var(--space-3);
+  z-index: 30;
+  width: var(--ball);
+  height: var(--ball);
+  transition: opacity var(--dur-2) var(--ease-out);
+}
+
+.transfer-ball[data-closing] {
+  opacity: 0;
+}
+
+/*
+ * The ball itself: a plain round face, nothing clipped to it and no hairline
+ * around it. A half-pixel ring drawn all the way round so small a circle
+ * comes out as broken steps, and a round clip over moving children is not
+ * smoothed; a whole-pixel ring and a soft shadow are.
+ */
+.transfer-face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--surface-raised);
+  box-shadow:
+    0 0 0 1px var(--separator),
+    0 4px 14px rgb(0 0 0 / 0.16);
+  color: var(--label-2);
+  animation: ball-in var(--spring-bounce-dur) var(--spring-bounce);
+  transition:
+    opacity var(--dur-2) var(--ease-out),
+    scale var(--spring-soft-dur) var(--spring-soft);
+}
+
+.transfer-ball[data-closing] .transfer-face {
+  scale: 0.4;
+}
+
+.transfer-ball[data-open] .transfer-face {
+  opacity: 0;
+  scale: 0.6;
+  pointer-events: none;
+}
+
+@keyframes ball-in {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+
+.transfer-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.transfer-ring circle {
+  fill: none;
+  shape-rendering: geometricPrecision;
+}
+
+/* Thinner than the arc over it, so no fringe of the track shows along the arc. */
+.transfer-track {
+  stroke: var(--fill);
+  stroke-width: 2;
+}
+
+.transfer-arc {
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  transition:
+    stroke-dashoffset var(--spring-soft-dur) var(--spring-soft),
+    stroke var(--dur-3) var(--ease-out);
+}
+
+.transfer-ball[data-tone="done"] .transfer-arc {
+  stroke: var(--ok);
+}
+
+.transfer-ball[data-tone="warn"] .transfer-arc {
+  stroke: var(--warn);
+}
+
+.transfer-ball[data-tone="error"] .transfer-arc {
+  stroke: var(--danger);
+}
+
+.transfer-glyph {
+  position: relative;
+  top: 0;
+  display: flex;
+  width: calc(var(--ball) * 0.4);
+  height: calc(var(--ball) * 0.4);
+  animation: glyph-pop var(--spring-bounce-dur) var(--spring-bounce);
+}
+
+.transfer-glyph .icon {
+  width: 100%;
+  height: 100%;
+}
+
+.transfer-ball[data-tone="done"] .transfer-glyph {
+  color: var(--ok);
+}
+
+.transfer-ball[data-tone="warn"] .transfer-glyph {
+  color: var(--warn);
+}
+
+.transfer-ball[data-tone="error"] .transfer-glyph {
+  color: var(--danger);
+}
+
+/* While running, the arrow drifts the way the data goes: out when packing, in
+   when unpacking; the ring breathes once a beat, so a long stage shows life. */
+.transfer-ball[data-tone="running"] .transfer-glyph[data-kind="export"] {
+  animation: glyph-up 1.4s var(--ease-move) infinite;
+}
+
+.transfer-ball[data-tone="running"] .transfer-glyph[data-kind="import"] {
+  animation: glyph-down 1.4s var(--ease-move) infinite;
+}
+
+.transfer-ball[data-tone="running"] .transfer-arc {
+  animation: ring-breathe 1.4s var(--ease-move) infinite;
+}
+
+/* Hidden behind the card, the face rests. */
+.transfer-ball[data-open] .transfer-glyph,
+.transfer-ball[data-open] .transfer-arc {
+  animation: none;
+}
+
+@keyframes glyph-pop {
+  from {
+    scale: 0.3;
+    opacity: 0;
+  }
+}
+
+@keyframes glyph-up {
+  0%,
+  100% {
+    top: 2px;
+  }
+  50% {
+    top: -2px;
+  }
+}
+
+@keyframes glyph-down {
+  0%,
+  100% {
+    top: -2px;
+  }
+  50% {
+    top: 2px;
+  }
+}
+
+@keyframes ring-breathe {
+  0%,
+  100% {
+    stroke-width: 3;
+  }
+  50% {
+    stroke-width: 4;
+  }
+}
+
+/* The card grows out of the place of the ball and goes back into it. */
+.transfer-card {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--card-w);
+  overflow: hidden;
+  border-radius: var(--radius-l);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-pop);
+  transform-origin: calc(100% - var(--ball) / 2) calc(var(--ball) / 2);
+  opacity: 0;
+  scale: 0.2;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity var(--dur-2) var(--ease-out),
+    scale var(--dur-3) var(--ease-out),
+    visibility 0s var(--dur-3);
+}
+
+.transfer-ball[data-open] .transfer-card {
+  opacity: 1;
+  scale: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    opacity var(--dur-2) var(--ease-out),
+    scale var(--spring-pop-dur) var(--spring-pop);
+}
+
+.transfer-list {
+  display: flex;
+  flex-direction: column;
+  max-height: min(40vh, 480px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.transfer-job {
+  position: relative;
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+}
+
+.transfer-job + .transfer-job {
+  border-top: 1px solid var(--separator);
+}
+
+.transfer-icon {
+  display: flex;
+  flex: none;
+  padding-top: 2px;
+  color: var(--label-2);
+}
+
+.transfer-job[data-status="error"] .transfer-icon {
+  color: var(--danger);
+}
+
+.transfer-text {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.transfer-name {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  font: var(--text-headline);
+}
+
+.transfer-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.transfer-kind {
+  flex: none;
+  color: var(--label-3);
+  font: var(--text-caption);
+}
+
+.transfer-pct {
+  margin-left: auto;
+  color: var(--label-2);
+  font: var(--text-caption);
+}
+
+.transfer-stage {
+  color: var(--label-2);
+  font: var(--text-footnote);
+}
+
+.transfer-job[data-status="error"] .transfer-stage {
+  color: var(--danger);
+}
+
+.transfer-bar {
+  display: block;
+  overflow: hidden;
+  width: 100%;
+  height: 3px;
+  margin-top: var(--space-1);
+  border-radius: var(--radius-full);
+  background: var(--fill);
+}
+
+.transfer-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left center;
+  transition: scale var(--dur-3) var(--ease-move);
+}
+
+.transfer-note {
+  color: var(--label-2);
+  font: var(--text-caption);
+  overflow-wrap: anywhere;
+}
+
+.transfer-open {
+  align-self: flex-start;
+  margin-top: var(--space-1);
+}
+
+.transfer-close {
+  flex: none;
+  align-self: flex-start;
+}
+
+/* ---------- the key question and the home actions (UI-DESIGN 6.14) ---------- */
+
+.home-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.home-error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  color: var(--danger);
+  font: var(--text-footnote);
+}
+
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(0 0 0 / 0.28);
+}
+
+.dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 360px;
+  max-width: calc(100vw - var(--space-4) * 2);
+  padding: var(--space-4);
+  border-radius: var(--radius-l);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-pop);
+  animation: dialog-in var(--spring-pop-dur) var(--spring-pop);
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+
+.dialog-title {
+  font: var(--text-title);
+}
+
+.dialog-text {
+  color: var(--label-2);
+  font: var(--text-footnote);
+}
+
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* ---------- source control (UI-DESIGN 6.20) ---------- */
+
+.git-head .menu {
+  min-width: 0;
+}
+
+.git-spacer {
+  flex: 1;
+}
+
+.git-sync {
+  width: auto;
+  min-width: var(--control-h);
+  gap: var(--space-half);
+  padding: 0 var(--space-1);
+}
+
+.git-count {
+  color: var(--label-2);
+  font: var(--text-caption);
+}
+
+.git-warning {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-2);
+  color: var(--label-2);
+  font: var(--text-footnote);
+}
+
+.git-warning > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.git-note {
+  color: var(--danger);
+  font: var(--text-footnote);
+}
+
+.git-static {
+  cursor: default;
+}
+
+/* A mark drawn here, as the question card draws its own (6.5): a box that
+   fills when the file is staged, half when only part of it is. */
+.git-check {
+  width: var(--control-h-compact);
+  height: var(--control-h-compact);
+  margin-right: var(--space-1);
+}
+
+.git-check .icon {
+  width: var(--icon);
+  height: var(--icon);
+  padding: var(--space-half);
+  border-radius: var(--radius-s);
+  background: var(--fill);
+  color: transparent;
+  transition:
+    background-color var(--dur-2) var(--ease-out),
+    transform var(--spring-pop-dur) var(--spring-pop);
+}
+
+.git-check[data-on] .icon {
+  background: var(--accent);
+  color: var(--on-accent);
+  transform: scale(1.06);
+}
+
+.git-check[data-partial] .icon {
+  background: var(--accent-fill);
+  color: var(--accent);
+}
+
+.git-commit {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.git-message {
+  height: auto;
+  min-height: calc(var(--control-h) * 2);
+  padding: var(--space-2);
+  resize: none;
+}
+
+.git-bar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-h);
+}
+
+.git-account {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-weight: var(--weight-medium);
+}
+
+.git-remote {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--label-2);
+  font: var(--text-footnote);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.git-create {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.git-bar-end {
+  margin-left: auto;
+}
+
+.git-diff {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: var(--space-2) 0;
+  overflow: auto;
+  border-radius: var(--radius-m);
+  background: var(--fill-2);
+  font: var(--text-mono);
+  user-select: text;
+}
+
+/* Added and removed lines are told apart by a bar at their left (6.4). */
+.git-line {
+  display: block;
+  min-width: max-content;
+  padding: 0 var(--space-3);
+  border-left: var(--ring) solid transparent;
+  white-space: pre;
+}
+
+.git-line[data-kind="add"] {
+  border-left-color: var(--ok);
+}
+
+.git-line[data-kind="del"] {
+  border-left-color: var(--danger);
+  color: var(--label-2);
+}
+
+.git-line[data-kind="hunk"] {
+  color: var(--label-3);
+}
+
+.git-release {
+  width: var(--popover-w);
+}
+
+.git-release .field {
+  width: 100%;
+}
+
+.git-attachments {
+  max-height: 30vh;
+  overflow-y: auto;
+}
+
+.git-done {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}

@@ -1,0 +1,213 @@
+/* Design tokens. docs/UI-DESIGN.md §3 and §4.1 are the source of truth; change them there first. */
+
+:root {
+  /* colour */
+  --bg: #f5f5f7;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --material: rgb(246 246 248 / 0.72);
+  --label: #1d1d1f;
+  --label-2: #5c5c66;
+  --label-3: #8e8e96;
+  --separator: rgb(60 60 67 / 0.14);
+  --fill: rgb(120 120 128 / 0.12);
+  --fill-2: rgb(120 120 128 / 0.07);
+  --accent: #c2521c;
+  /* A row Claude is working on: the accent, faint enough to read through (§6.1). */
+  --accent-fill: rgb(194 82 28 / 0.12);
+  --on-accent: #ffffff;
+  --ok: #1f9d55;
+  --warn: #b7791f;
+  --danger: #d1342f;
+  /* Faint state tints behind a small marker: another project finished or waits (§6.15). */
+  --ok-fill: rgb(31 157 85 / 0.14);
+  --warn-fill: rgb(183 121 31 / 0.16);
+  /* The terminal keeps one fixed dark palette in both themes (§6.9). */
+  --terminal-bg: #161618;
+  --terminal-fg: #e8e8ed;
+
+  /* type: weight size/line-height family */
+  --font-ui: "Segoe UI Variable Text", "SF Pro Text", -apple-system, "PingFang SC",
+    "Microsoft YaHei UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", "SF Mono", Consolas, monospace;
+  --text-caption: 500 11px/14px var(--font-ui);
+  --text-footnote: 400 12px/16px var(--font-ui);
+  --text-body: 400 13px/18px var(--font-ui);
+  --leading-content: 22px;
+  --text-content: 400 14px / var(--leading-content) var(--font-ui);
+  --text-headline: 600 13px/18px var(--font-ui);
+  --text-title: 600 15px/20px var(--font-ui);
+  --text-large: 600 20px/26px var(--font-ui);
+  --text-mono: 400 12px/18px var(--font-mono);
+  --text-editor: 400 13px/20px var(--font-mono);
+  --weight-medium: 500;
+  --weight-strong: 600;
+  --tracking-title: -0.01em;
+  --tracking-caption: 0.02em;
+
+  /* space: 4px grid */
+  --space-half: 2px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* size */
+  --control-h: 28px;
+  --control-h-compact: 24px;
+  --row-h: 28px;
+  --row-h-double: 40px;
+  --row-h-feature: 48px;
+  --card-row-h: 32px;
+  --toolbar-row-h: 44px;
+  --toolbar-h: var(--toolbar-row-h);
+  --rail-w: 240px;
+  /* The folded sidebar: one icon button with room around it. */
+  --rail-strip-w: calc(var(--control-h) + var(--space-2) * 2);
+  /* Each level of the file tree steps in by this much. */
+  --tree-indent: var(--space-3);
+  --memory-list-w: 280px;
+  --icon: 16px;
+  --icon-large: 32px;
+  --icon-tile: 36px;
+  /* The reading column follows the window: 720px at the design width, wider
+     in a wider window, up to a line length that still reads well. */
+  --content-w: clamp(720px, 56vw, 1200px);
+  --popover-w: 320px;
+  --hairline: 1px;
+  --ring: 2px;
+  --stroke: 1.5px;
+  --shake: 3px;
+  --switch-w: 28px;
+
+  /* radius */
+  --radius-s: 6px;
+  --radius-m: 10px;
+  --radius-l: 14px;
+  --radius-full: 999px;
+
+  /* elevation */
+  --shadow-pop: 0 0 0 0.5px var(--separator), 0 8px 28px rgb(0 0 0 / 0.16),
+    0 2px 6px rgb(0 0 0 / 0.08);
+  --shadow-card: 0 0 0 0.5px var(--separator), 0 1px 2px rgb(0 0 0 / 0.05);
+  --blur: blur(24px) saturate(1.6);
+
+  /* motion */
+  --dur-1: 90ms;
+  --dur-2: 160ms;
+  --dur-3: 240ms;
+  --dur-4: 360ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-move: cubic-bezier(0.65, 0, 0.35, 1);
+  /* Springs sampled into linear(): response 0.30s damping 1.0, and response 0.40s damping 0.8. */
+  --spring: linear(
+    0, 0.097, 0.282, 0.466, 0.619, 0.736, 0.821, 0.881, 0.921, 0.949, 0.967, 0.979, 0.986,
+    0.991, 0.995, 0.997, 0.998, 0.999, 1
+  );
+  --spring-dur: 450ms;
+  /* The springy feel ("Q弹", §4.1): soft for ordinary movement, pop for arrivals
+     and selections, bounce for the one arrival that must draw the eye. */
+  --spring-soft: linear(
+    0, 0.0785, 0.2407, 0.4174, 0.5761, 0.7048, 0.8026, 0.8731, 0.9218, 0.9541, 0.9747,
+    0.9874, 0.9947, 0.9987, 1.0006, 1.0014, 1.0015, 1.0014, 1.0011, 1.0009, 1
+  );
+  --spring-soft-dur: 520ms;
+  --spring-pop: linear(
+    0, 0.1361, 0.4132, 0.6922, 0.9043, 1.0319, 1.0869, 1.0928, 1.0731, 1.0457, 1.021,
+    1.0038, 0.9944, 0.9911, 0.9917, 0.994, 0.9966, 0.9987, 1, 1.0007, 1
+  );
+  --spring-pop-dur: 640ms;
+  --spring-bounce: linear(
+    0, 0.062, 0.202, 0.366, 0.526, 0.664, 0.776, 0.861, 0.922, 0.964, 0.99, 1.005, 1.012,
+    1.015, 1.015, 1.013, 1.01, 1.008, 1.006, 1.004, 1.002, 1.001, 1.001, 1, 1, 1, 1
+  );
+  --spring-bounce-dur: 650ms;
+  --stagger-max: 6;
+  /* Loop periods of the dynamic icons (§5.2). */
+  --loop-bars: 1s;
+  --loop-breathe: 1.6s;
+  --loop-spin: 0.8s;
+  --loop-converge: 1.2s;
+  --loop-blink: 1s;
+  /* One act of a tool icon (§5.6): a line written, a lens gone round. */
+  --loop-glyph: 1.4s;
+  --stagger: 20ms;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161618;
+    --surface: #1f1f22;
+    --surface-raised: #2a2a2e;
+    --material: rgb(30 30 33 / 0.72);
+    --label: #f5f5f7;
+    --label-2: #a9a9b2;
+    --label-3: #6e6e78;
+    --separator: rgb(255 255 255 / 0.1);
+    --fill: rgb(120 120 128 / 0.24);
+    --fill-2: rgb(120 120 128 / 0.14);
+    --accent: #ff8a4c;
+    --accent-fill: rgb(255 138 76 / 0.16);
+    --on-accent: #1c1c1e;
+    --ok: #3ccf7e;
+    --warn: #f0b429;
+    --danger: #ff6961;
+    --ok-fill: rgb(60 207 126 / 0.18);
+    --warn-fill: rgb(240 180 41 / 0.18);
+    /* Raised layers are lighter than what is under them; the shadow only adds an edge. */
+    --shadow-pop: 0 0 0 0.5px var(--separator), 0 8px 28px rgb(0 0 0 / 0.4);
+    --shadow-card: 0 0 0 0.5px var(--separator);
+    color-scheme: dark;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --separator: currentColor;
+    --label-2: var(--label);
+    --label-3: var(--label);
+    --material: var(--surface);
+    --blur: none;
+  }
+}
+
+/* Touch (UI-DESIGN §6.12): larger targets and type. Nothing else changes, since
+   every component takes its sizes from these tokens. */
+@media (pointer: coarse) {
+  :root {
+    --text-caption: 500 12px/16px var(--font-ui);
+    --text-footnote: 400 13px/18px var(--font-ui);
+    --text-body: 400 15px/20px var(--font-ui);
+    --leading-content: 24px;
+    --text-content: 400 16px / var(--leading-content) var(--font-ui);
+    --text-headline: 600 15px/20px var(--font-ui);
+    --text-title: 600 17px/22px var(--font-ui);
+    --text-mono: 400 13px/20px var(--font-mono);
+    --text-editor: 400 14px/22px var(--font-mono);
+
+    --control-h: 36px;
+    --control-h-compact: 32px;
+    --row-h: 44px;
+    --row-h-double: 56px;
+    --row-h-feature: 64px;
+    --card-row-h: 40px;
+    --toolbar-row-h: 48px;
+    --icon: 18px;
+    --icon-tile: 40px;
+    --switch-w: 32px;
+  }
+}
+
+/* A window too narrow for the sidebar beside the session (§6.12): the toolbar
+   takes two rows. Custom properties cannot be used in a media condition, so
+   this width is written out, here and in app.css. */
+@media (max-width: 640px) {
+  :root {
+    --toolbar-h: calc(var(--toolbar-row-h) * 2);
+  }
+}
