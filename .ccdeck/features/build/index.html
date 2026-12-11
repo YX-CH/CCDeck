@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>双端构建</title>
+    <style>
+      /* Every value comes from the tokens the bridge sets on :root
+         (docs/FEATURE-PLUGIN.md §8). Fallbacks only cover opening the file
+         outside CCDeck. */
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+
+      body {
+        background: var(--surface, #fff);
+        color: var(--label, #1d1d1f);
+        font: var(--text-body, 400 13px/18px system-ui, sans-serif);
+        -webkit-font-smoothing: antialiased;
+        user-select: none;
+      }
+
+      button {
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--accent, #c2521c);
+        outline-offset: 1px;
+      }
+
+      .page {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-3, 12px);
+        height: 100%;
+        padding: var(--space-4, 16px) var(--space-5, 24px) var(--space-5, 24px);
+      }
+
+      /* ---------- controls (FEATURE-PLUGIN §8.6) ---------- */
+
+      .bar {
+        display: flex;
+        flex: none;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-2, 8px);
+      }
+
+      .grow {
+        flex: 1;
+      }
+
+      .btn {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-2, 8px);
+        height: var(--control-h, 28px);
+        padding: 0 var(--space-3, 12px);
+        border-radius: var(--radius-s, 6px);
+        background: var(--fill, rgb(120 120 128 / 0.12));
+        font-weight: var(--weight-medium, 500);
+        white-space: nowrap;
+        cursor: pointer;
+        transition: transform var(--dur-1, 90ms) var(--ease-out, ease);
+      }
+
+      /* Hover and press darken through an overlay's opacity, not the fill. */
+      .btn::after {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: var(--fill, rgb(120 120 128 / 0.12));
+        content: "";
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity var(--dur-1, 90ms) var(--ease-out, ease);
+      }
+
+      .btn:hover:not(:disabled)::after {
+        opacity: 0.6;
+      }
+
+      .btn:active:not(:disabled) {
+        transform: scale(0.97);
+      }
+
+      .btn:active:not(:disabled)::after {
+        opacity: 1;
+      }
+
+      .btn:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+
+      .btn.accent {
+        background: var(--accent, #c2521c);
+        color: var(--on-accent, #fff);
+      }
+
+      .btn.ghost {
+        padding: 0 var(--space-2, 8px);
+        background: none;
+        color: var(--label-2, #5c5c66);
+        font-weight: inherit;
+      }
+
+      /* ---------- state icon (FEATURE-PLUGIN §8.7) ---------- */
+
+      .status {
+        display: flex;
+        align-items: center;
+        gap: var(--space-1, 4px);
+        color: var(--label-2, #5c5c66);
+        font: var(--text-footnote, 400 12px/16px system-ui, sans-serif);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .state-icon {
+        width: var(--icon, 16px);
+        height: var(--icon, 16px);
+        overflow: visible;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: var(--stroke, 1.5px);
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .state-icon > * {
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+
+      .state-icon .shape {
+        display: none;
+      }
+
+      .status[data-state="idle"] .idle,
+      .status[data-state="run"] .run,
+      .status[data-state="done"] .done,
+      .status[data-state="failed"] .failed {
+        display: inline;
+      }
+
+      .status[data-state="idle"] {
+        color: var(--label-3, #8e8e96);
+      }
+
+      .status[data-state="done"] {
+        color: var(--ok, #1f9d55);
+      }
+
+      .status[data-state="failed"] {
+        color: var(--danger, #d1342f);
+      }
+
+      .status .run {
+        animation: spin var(--loop-spin, 0.8s) linear infinite;
+      }
+
+      .status[data-state="done"] .done {
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+        animation: draw var(--dur-3, 240ms) var(--ease-out, ease) forwards;
+      }
+
+      .status[data-state="failed"] .failed {
+        animation: shake var(--dur-3, 240ms) var(--ease-out, ease) 1;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      @keyframes draw {
+        to {
+          stroke-dashoffset: 0;
+        }
+      }
+
+      @keyframes shake {
+        25% {
+          transform: translateX(calc(var(--shake, 3px) * -1));
+        }
+        75% {
+          transform: translateX(var(--shake, 3px));
+        }
+      }
+
+      /* ---------- output (FEATURE-PLUGIN §8.6, terminal palette) ---------- */
+
+      .log {
+        flex: 1;
+        min-height: 0;
+        margin: 0;
+        padding: var(--space-3, 12px);
+        overflow: auto;
+        border-radius: var(--radius-m, 10px);
+        background: var(--terminal-bg, #161618);
+        color: var(--terminal-fg, #e8e8ed);
+        font: var(--text-mono, 400 12px/18px ui-monospace, monospace);
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        user-select: text;
+      }
+
+      .empty {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-3, 12px);
+        color: var(--label-3, #8e8e96);
+      }
+
+      .empty-title {
+        color: var(--label-2, #5c5c66);
+        font: var(--text-large, 600 20px/26px system-ui, sans-serif);
+        letter-spacing: var(--tracking-title, -0.01em);
+      }
+
+      .empty svg {
+        width: var(--icon-large, 32px);
+        height: var(--icon-large, 32px);
+        fill: none;
+        stroke: currentColor;
+        stroke-width: var(--stroke, 1.5px);
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      @media (max-width: 640px) {
+        .page {
+          padding: var(--space-3, 12px);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation: none !important;
+          transition-duration: var(--dur-2, 160ms) !important;
+        }
+
+        .status[data-state="done"] .done {
+          stroke-dashoffset: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <div class="bar">
+        <button class="btn accent" data-target="both" title="ccdeck\build.bat">双端构建</button>
+        <button class="btn" data-target="win" title="ccdeck\build.bat win">Windows</button>
+        <button class="btn" data-target="android" title="ccdeck\build.bat android">Android</button>
+        <button class="btn" id="stop" hidden>停止</button>
+        <span class="grow"></span>
+        <span class="status" id="status" data-state="idle" role="status" aria-live="polite">
+          <svg class="state-icon" viewBox="0 0 16 16" aria-hidden="true">
+            <circle class="shape idle" cx="8" cy="8" r="3" />
+            <circle class="shape run" cx="8" cy="8" r="5.5" pathLength="4" stroke-dasharray="3 1" />
+            <path class="shape done" d="M3 8.5l3.2 3.2L13 4.8" pathLength="1" />
+            <path class="shape failed" d="M4 4l8 8M12 4l-8 8" />
+          </svg>
+          <span id="status-text">空闲</span>
+        </span>
+        <button class="btn ghost" id="reveal" disabled title="在文件管理器中打开 ccdeck">打开 ccdeck</button>
+      </div>
+
+      <div class="empty" id="empty">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="2" y="4" width="14" height="10" rx="2" />
+          <path d="M6 18h6" />
+          <rect x="15" y="9" width="7" height="12" rx="2" />
+        </svg>
+        <div class="empty-title" id="empty-title">未构建</div>
+      </div>
+
+      <pre class="log" id="log" tabindex="0" aria-label="构建输出" hidden></pre>
+    </main>
+
+    <script>
+      (() => {
+        "use strict";
+
+        const $ = (id) => document.getElementById(id);
+        const log = $("log");
+        const empty = $("empty");
+        const status = $("status");
+        const statusText = $("status-text");
+        const targets = [...document.querySelectorAll("[data-target]")];
+        const stop = $("stop");
+        const reveal = $("reveal");
+        /** The log keeps the last this-many characters. */
+        const KEEP = 400_000;
+        const LABEL = { both: "双端构建", win: "Windows", android: "Android" };
+
+        const bridge = window.ccdeck;
+        let handle = null;
+        /** The run in progress was ended by 停止, so its exit is not a failure. */
+        let stopping = false;
+        let started = 0;
+        let timer = 0;
+        /** Output waiting for the next frame: appending per chunk would relayout per chunk. */
+        let queued = "";
+
+        function setStatus(state, text) {
+          status.dataset.state = state;
+          statusText.textContent = text;
+        }
+
+        function elapsed() {
+          const s = Math.floor((performance.now() - started) / 1000);
+          return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+        }
+
+        /** Colour and cursor escape sequences: the log shows plain text. */
+        const ANSI = new RegExp(String.fromCharCode(27) + "\\[[0-9;?]*[ -/]*[@-~]", "g");
+
+        function flush() {
+          const text = queued.replace(ANSI, "").replace(/\r\n/g, "\n");
+          queued = "";
+          if (!text) return;
+          const follow = log.scrollHeight - log.scrollTop - log.clientHeight < 40;
+          // A lone carriage return redraws the line (progress bars): what
+          // follows it replaces the current last line.
+          const parts = text.split("\r");
+          let next = log.textContent + parts[0];
+          for (const part of parts.slice(1)) {
+            next = next.slice(0, next.lastIndexOf("\n") + 1) + part;
+          }
+          if (next.length > KEEP) next = next.slice(-KEEP);
+          log.textContent = next;
+          if (follow) log.scrollTop = log.scrollHeight;
+        }
+
+        function append(text) {
+          if (!text) return;
+          if (!queued) requestAnimationFrame(flush);
+          queued += text;
+        }
+
+        function setRunning(running) {
+          for (const button of targets) button.disabled = running || !canBuild();
+          stop.hidden = !running;
+          stop.disabled = false;
+          clearInterval(timer);
+          if (running) {
+            timer = setInterval(() => setStatus("run", elapsed()), 1000);
+          }
+        }
+
+        function canBuild() {
+          return Boolean(bridge && bridge.platform === "windows" && bridge.project);
+        }
+
+        function run(target) {
+          if (handle || !canBuild()) return;
+          empty.hidden = true;
+          log.hidden = false;
+          log.textContent = "";
+          append(`> ccdeck\\build.bat${target === "both" ? "" : ` ${target}`}\n`);
+          started = performance.now();
+          setStatus("run", "0:00");
+          setRunning(true);
+
+          // cmd keeps the code page it started with; the nested cmd starts after
+          // the switch, so everything it prints is UTF-8. `.\` because the
+          // current folder may be left out of the command search.
+          const current = bridge.exec({
+            program: "cmd.exe",
+            args: [
+              "/d",
+              "/c",
+              `chcp 65001>nul & cmd /d /c .\\ccdeck\\build.bat${target === "both" ? "" : ` ${target}`}`,
+            ],
+          });
+          handle = current;
+          stopping = false;
+          current.onData(({ data }) => append(data));
+          current.onExit(({ code }) => {
+            if (handle !== current) return;
+            handle = null;
+            setRunning(false);
+            const time = elapsed();
+            if (stopping) {
+              // Ended by the user: not a failure (UI-DESIGN §2.2 “已停止”).
+              append("\n已停止\n");
+              setStatus("idle", `已停止 ${time}`);
+            } else if (code === 0) {
+              setStatus("done", `${LABEL[target]} ${time}`);
+            } else {
+              append(`\n进程退出（代码 ${code}）\n`);
+              setStatus("failed", `失败 ${time}`);
+            }
+          });
+        }
+
+        for (const button of targets) {
+          button.addEventListener("click", () => run(button.dataset.target));
+        }
+
+        stop.addEventListener("click", () => {
+          if (!handle) return;
+          stop.disabled = true;
+          stopping = true;
+          handle.kill();
+        });
+
+        reveal.addEventListener("click", () => {
+          if (bridge && bridge.project) bridge.open("ccdeck");
+        });
+
+        for (const button of targets) button.disabled = true;
+        if (!bridge) {
+          $("empty-title").textContent = "需在 CCDeck 中打开";
+          return;
+        }
+        bridge.ready.then(() => {
+          reveal.disabled = !bridge.project;
+          if (!canBuild()) {
+            $("empty-title").textContent = "仅支持 Windows";
+            return;
+          }
+          setRunning(false);
+        });
+      })();
+    </script>
+  </body>
+</html>

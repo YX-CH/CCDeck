@@ -1,6 +1,6 @@
 [package]
 name = "ccdeck"
-version = "0.1.0"
+version = "0.1.1"
 description = "A desktop shell for the Claude Code CLI"
 authors = ["you"]
 edition = "2021"

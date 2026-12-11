@@ -1,0 +1,7 @@
+{
+  "name": "双端构建",
+  "description": "构建 Windows 安装包与 Android APK",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "icon": "icon.svg"
+}

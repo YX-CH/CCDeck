@@ -12,7 +12,7 @@ use tauri::AppHandle;
 
 /// The public repository whose releases carry the installers, as
 /// `owner/name`. Empty until one is chosen: nothing is checked then.
-pub const RELEASES_REPO: &str = "";
+pub const RELEASES_REPO: &str = "YX-CH/CCDeck";
 
 /// Characters of the release notes passed on to the window.
 const NOTES_CHARS: usize = 2000;
